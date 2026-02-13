@@ -3,79 +3,117 @@
 #include <vector>
 #include <fstream>
 
-char rotor1[26], rotor2[26], rotor3[26];   //rotores
-char notch1 = 'Z', notch2 = 'Z', notch3 = 'Z';  // Posiciones de notch
+std::string fraseOriginal;
+std::string fraseLimpia;
+std::string mensajeFinal;
+char letra;
+char rotor1[26], rotor2[26], rotor3[26];
+char notch1, notch2, notch3;
 
 //MENU
 void menu() {
-    std::cout << "\n======== ENIGMA ========" << std::endl;
-    std::cout << "1. Cifrar Mensaje" << std::endl;
-    std::cout << "2. Descifrar Mensaje" << std::endl;
-    std::cout << "3. Editar Rotores" << std::endl;
-    std::cout << "4. Salir" << std::endl;
+    std::cout << "======== ENIGMA ========" << "\n";
+    std::cout << "1. Cifrar Mensaje" << "\n";
+    std::cout << "2. Descifrar Mensaje" << "\n";
+    std::cout << "3. Editar Rotores" << "\n";
+    std::cout << "4. Salir" << "\n";
 }
 
-//cargar rotores
-bool cargarRotor(const char nombreFichero[], char rotor[26], char notches[3]) {
-    std::ifstream f(nombreFichero);  // Abrir archivo de rotor
-
-    // Verificar si se a abierto el archivo bien
-    if (!f.is_open()) {
-        std::cout << "[ERROR] No se pudo abrir " << nombreFichero << std::endl;
-        notches[0] = 'Z';  // Valor por defecto si falla
-        return false;
-    }
-
-    // Leer el cableado
-    for (int i = 0; i < 26; i++) {
-        f >> rotor[i];  //Leer cada letra
-    }
-
-    // Leer la letra de notch
-    if (!(f >> notches[0])) {
-        notches[0] = 'Z';  //Sino hay notch usa Z
-    }
-
-    // Validar 26 letras únicas A-Z
-    bool letras[26] = { false };  // Array para marcar letras vistas
-    for (int i = 0; i < 26; i++) {
-        // Comprobar que es letra A-Z y no repetida
-        if (rotor[i] < 'A' || rotor[i] > 'Z' || letras[rotor[i] - 'A']) {
-            std::cout << "[ERROR] " << nombreFichero << ": permutación incorrecta" << std::endl;
-            f.close();
-            return false;
+//CARGA DE ROTORES
+void cargarRotores() {
+    std::ifstream archivo1("Rotor1.txt");
+    if (archivo1.is_open()) {
+        for (int i = 0; i < 26; i++) {
+            archivo1 >> rotor1[i]; //Añade letra por letra el orden del archivo al rotor1
         }
-        letras[rotor[i] - 'A'] = true;  // Marcar letra como vista
+        archivo1.close(); //Cerramos archivo
     }
 
-    f.close();
-    return true;
+    std::ifstream archivo2("Rotor2.txt");
+    if (archivo2.is_open()) {
+        for (int i = 0; i < 26; i++) {
+            archivo2 >> rotor2[i]; //Añade letra por letra el orden del archivo al rotor2
+        }
+        archivo2.close(); //Cerramos archivo
+    }
+
+    std::ifstream archivo3("Rotor3.txt");
+    if (archivo3.is_open()) {
+        for (int i = 0; i < 26; i++) {
+            archivo3 >> rotor3[i]; //Añade letra por letra el orden del archivo al rotor3
+        }
+        archivo3.close(); //Cerramos archivo
+    }
 }
 
+//CIFRADO
 
+void limpiarMensaje() {
+    std::cout << "Escribe la palabra que quieras cifrar..." << "\n";
+    std::cin.ignore();
+    std::getline(std::cin, fraseOriginal);
+    //LIMPIAR LOS ESPACIOS Y MINUSCULAS
+    for (int i = 0; i < fraseOriginal.length(); i++)
+    {
+        letra = fraseOriginal[i];
+        if (letra >= 'a' && letra <= 'z')
+        {
+            letra = letra - 32;
+            fraseLimpia += letra;
+        }
+        else if (letra >= 'A' && letra <= 'Z')
+        {
+            fraseLimpia += letra;
+        }
+    }
+
+    std::cout << fraseLimpia << "\n";
+
+    std::cout << "Cifrando..." << "\n";
+}
+
+void cifrar() {
+    //Pedimos la posicion en la que se inician los rotores
+    char v1, v2, v3;
+    std::cout << "Introduce la posicion inicial de los 3 rotores (ejemplo: A B C): ";
+    std::cin >> v1 >> v2 >> v3;
+
+    //Convertimos las letras a números (A=0, B=1, etc)
+    int p1 = v1 - 'A';
+    int p2 = v2 - 'A';
+    int p3 = v3 - 'A';
+
+    //Bucle para cifrar letra por letra
+    for (int i = 0; i < fraseLimpia.length(); i++) {
+
+        //Convertimos la letra a numero 0-25
+        int num = fraseLimpia[i] - 'A';
+
+        //ROTOR1
+        int entrada1 = (num + p1) % 26; //Sumamos posición
+        char letraR1 = rotor1[entrada1]; //Buscamos en el rotor la letra
+        num = (letraR1 - 'A' - p1 + 26) % 26; // Restamos posición
+
+        //ROTOR2
+        int entrada2 = (num + p2) % 26;
+        char letraR2 = rotor2[entrada2];
+        num = (letraR2 - 'A' - p2 + 26) % 26;
+
+        //ROTOR3
+        int entrada3 = (num + p3) % 26;
+        char letraR3 = rotor3[entrada3];
+        num = (letraR3 - 'A' - p3 + 26) % 26;
+
+        //Convertimos el numero en letra para mostrarlo en el mensaje final
+        mensajeFinal += (char)(num + 'A');
+    }
+
+    std::cout << "Resultado del cifrado: " << mensajeFinal << "\n";
+
+}
 
 int main()
 {
-    std::cout << "Cargando rotores..." << std::endl;
-
-    // Cargar rotor 1
-    char notches1[3] = { 'Z','Z','Z' };
-    if (!cargarRotor("Rotor1.txt", rotor1, notches1)) return 1;
-    notch1 = notches1[0];
-
-    // Cargar rotor 2  
-    char notches2[3] = { 'Z','Z','Z' };
-    if (!cargarRotor("Rotor2.txt", rotor2, notches2)) return 1;
-    notch2 = notches2[0];
-
-    // Cargar rotor 3
-    char notches3[3] = { 'Z','Z','Z' };
-    if (!cargarRotor("Rotor3.txt", rotor3, notches3)) return 1;
-    notch3 = notches3[0];
-
-    std::cout << "Notches: R1=" << notch1 << " R2=" << notch2 << " R3=" << notch3 << std::endl;
-
-
     int opcion = 0;
     while (opcion != 4)
     {
@@ -83,17 +121,20 @@ int main()
         std::cin >> opcion;
         switch (opcion)
         {
+
         case 1:
-            std::cout << "Cifrando..." << std::endl;
+            cargarRotores();
+            limpiarMensaje();
+            cifrar();
             break;
         case 2:
-            std::cout << "Descifrando..." << std::endl;
+            std::cout << "Descifrando..." << "\n";
             break;
         case 3:
-            std::cout << "Edita los rotores" << std::endl;
+            std::cout << "Edita los rotores" << "\n";
             break;
         case 4:
-            std::cout << "Saliendo..." << std::endl;
+            std::cout << "Saliendo..." << "\n";
             break;
         default:
             break;

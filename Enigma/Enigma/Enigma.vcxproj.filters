@@ -19,4 +19,15 @@
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
+  <ItemGroup>
+    <Text Include="Rotor1.txt">
+      <Filter>Source Files</Filter>
+    </Text>
+    <Text Include="Rotor2.txt">
+      <Filter>Source Files</Filter>
+    </Text>
+    <Text Include="Rotor3.txt">
+      <Filter>Source Files</Filter>
+    </Text>
+  </ItemGroup>
 </Project>
